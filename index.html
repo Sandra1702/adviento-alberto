@@ -72,6 +72,7 @@ dialog h2{color:var(--vino);font-size:34px;margin:9px 0}
 .split b{font:normal 23px var(--serif);display:block}
 small{font-size:12px;color:#5e5346}
 .sign{font:italic 18px var(--serif);color:var(--vino);margin:17px 0 0}
+.navidad{grid-column:1/-1;justify-self:center;width:min(100%,410px);aspect-ratio:auto;min-height:110px;border:3px double #c5a471}
 .finale{background:radial-gradient(circle at top,#f8e3b5,var(--papel) 60%);border:3px double #ab783b}
 @media(min-width:1450px){.hero .wrap{min-height:415px}.globe{height:345px}}
 @media(max-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.hero .wrap{min-height:330px}.globe{height:270px}}
@@ -83,7 +84,7 @@ small{font-size:12px;color:#5e5346}
 <body>
 <header><div class="wrap"><span class="brand"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 13h24v15H4z M4 13l12 9 12-9 M4 28l8-8m16 8-8-8 M11 9l2-4 3 4 3-4 2 4"/><path d="M15 3h2"/></svg>Correo de Adviento</span><span class="edition" id="edition"></span></div></header>
 <section class="hero"><div class="sky" id="sky" aria-hidden="true"></div><div class="wrap">
-<div class="hero-copy"><div class="kicker">Calendario de Adviento</div><h1>Un diciembre<br><em>para ti, Alberto</em> <span class="heart">❤️</span></h1><p>24 sorpresas, pequeños caprichos y mucho amor</p><button class="action" id="jump" type="button"></button></div>
+<div class="hero-copy"><div class="kicker">Calendario de Adviento</div><h1>Un diciembre<br><em>para ti, Alberto</em> <span class="heart">❤️</span></h1><p>25 sorpresas, pequeños caprichos y mucho amor</p><button class="action" id="jump" type="button"></button></div>
 <!-- Ilustración vectorial original. Todo el paisaje está dentro del archivo. -->
 <svg class="globe" viewBox="0 0 400 320" aria-label="Bola de nieve con una casita iluminada entre abetos" role="img">
 <defs>
@@ -124,9 +125,9 @@ small{font-size:12px;color:#5e5346}
 <rect x="174" y="264" width="52" height="15" rx="5" fill="#f0d296" stroke="#8c6237"/><text x="200" y="275" text-anchor="middle" fill="#67462a" font-family="Georgia,serif" font-size="9" font-style="italic">Alberto</text>
 <use href="#spark" transform="translate(51 92)"/><use href="#spark" transform="translate(347 119) scale(.8)"/><use href="#spark" transform="translate(66 213) scale(.6)"/><use href="#spark" transform="translate(333 56) scale(.55)"/>
 </svg></div></section>
-<main class="wrap" id="calendar"><div class="shelf"><div><span class="eyebrow">De mí para ti</span><h2>Tus 24 sobres</h2></div><div class="legend" role="status"><span class="dot"></span><span id="summary"></span></div></div><div class="grid" id="grid" aria-label="Sobres del calendario"></div></main>
+<main class="wrap" id="calendar"><div class="shelf"><div><span class="eyebrow">De mí para ti</span><h2>Tus 25 sobres</h2></div><div class="legend" role="status"><span class="dot"></span><span id="summary"></span></div></div><div class="grid" id="grid" aria-label="Sobres del calendario"></div></main>
 <footer>Con todo mi amor</footer>
-<dialog id="letter" aria-labelledby="giftTitle"><button type="button" class="close" id="close" aria-label="Cerrar la carta" autofocus>×</button><div class="eyebrow" id="giftDate"></div><div class="seal" id="emoji" aria-hidden="true"></div><h2 id="giftTitle"></h2><p class="note" id="note"></p><div class="voucher"><strong id="terms"></strong><p id="example"></p><div class="split"><div>Yo pongo<b id="mine"></b></div><div>Tú pagas<b id="yours"></b></div></div><p><small id="limit"></small></p></div><p class="sign">Para ti, siempre ♡</p></dialog>
+<dialog id="letter" aria-labelledby="giftTitle"><button type="button" class="close" id="close" aria-label="Cerrar la carta" autofocus>×</button><div class="eyebrow" id="giftDate"></div><div class="seal" id="emoji" aria-hidden="true"></div><h2 id="giftTitle"></h2><p class="note" id="note"></p><div class="voucher"><strong id="terms"></strong><div id="amounts"><p id="example"></p><div class="split"><div>Yo pongo<b id="mine"></b></div><div>Tú pagas<b id="yours"></b></div></div></div><p><small id="limit"></small></p></div><p class="sign">Para ti, siempre ♡</p></dialog>
 <script>
 'use strict';
 // CONFIGURACIÓN. Fecha local de inicio (AAAA-MM-DD). El día 1 es esa fecha.
@@ -138,6 +139,7 @@ const DIAS_PREABIERTOS = 4;
 // REGALOS en orden. Una fila por día. Cada vale se usa una vez.
 // [emoji, título, mensaje, porcentaje, máximo que pongo en euros, precio de ejemplo].
 // Con porcentaje 100, el vale cubre el precio hasta el máximo indicado.
+// Usa 0 en máximo y precio para un plan gratuito.
 // El desglose siempre se calcula con estos datos, redondeando a céntimos.
 const REGALOS = [
  ['🎮','Tu próxima aventura Pokémon','Tú eliges el Pokémon inicial. Yo me siento a tu lado a defender por qué el mío era mejor.',10,5,50],
@@ -163,7 +165,8 @@ const REGALOS = [
  ['🍜','Cena de antojo','Ramen, hamburguesa o ese sitio al que siempre decimos que tenemos que volver. Hoy decides tú.',50,12,24],
  ['✨','Un deseo pequeñito','Guarda este dinerito para el próximo capricho que te haga sonreír. No hace falta que sea práctico.',100,6,6],
  ['🌟','Una última misión en Switch','Un vale para ese juego que llevas tiempo guardando en favoritos. Me pido estar contigo cuando pulses empezar.',20,10,50],
- ['🎄','Nochebuena, tú y yo','Alberto, de todo lo que podía guardar en estos sobres, mi parte favorita era imaginarte abriéndolos. El último vale es para una cita a tu gusto. Elige el plan y pongámosle fecha. Te quiero.',100,25,30]
+ ['🎮','La copa de Nochebuena','Esta noche te reto a tres partidas en la Switch. Tú eliges uno de los juegos que ya tenemos. Quien pierda dos partidas le debe al otro un masaje de diez minutos. ¿Trato, Alberto?',100,0,0],
+ ['🎄','Alberto, hoy la cita la eliges tú','¡Feliz Navidad, mi amor! Hoy puedes invitarme a una cita y pasarme la cuenta a mí. Elige el sitio y el día. Yo me encargo de organizarlo y, esta vez, también de pedir que nos hagan una foto juntos. Te quiero. — Sandra',100,25,25]
 ];
 
 const el = id => document.getElementById(id);
@@ -205,7 +208,7 @@ const decorations=['✦','❄','✧','❋'];
 const dialog = el('letter');
 let shownDay=0;
 function render(){
- const today=todayIndex(), available=Math.max(0,Math.min(24,today));
+ const today=todayIndex(), available=Math.max(0,Math.min(REGALOS.length,today));
  if(dialog.open && shownDay>today) dialog.close();
  const focused=document.activeElement?.dataset.day;
  const cards=document.createDocumentFragment();
@@ -213,17 +216,17 @@ function render(){
   const n=i+1, state=stateOf(n,today), current=n===today;
   const btn=document.createElement('button');
   btn.type='button';btn.dataset.day=n;btn.disabled=state==='future';
-  btn.className='env '+(n===24?'wine':palette[i%palette.length])+(current?' today':'');
+  btn.className='env '+(n===REGALOS.length?'wine navidad':palette[i%palette.length])+(current?' today':'');
   if(current) btn.setAttribute('aria-current','date');
   const label={future:'Cerrado',open:'Abierto',ready:'Abrir hoy'}[state];
-  btn.setAttribute('aria-label','Día '+n+(current?', hoy':'')+', '+label+(n===24?', sorpresa final':''));
-  btn.innerHTML=envelope(state==='open')+'<span class="corner" aria-hidden="true">'+(current?'HOY':n===24?'★':decorations[i%4])+'</span><span class="number">'+String(n).padStart(2,'0')+'</span><span class="state"><svg aria-hidden="true" viewBox="0 0 14 14">'+icons[state]+'</svg>'+(n===24?'Gran final':label)+'</span>';
+  btn.setAttribute('aria-label','Día '+n+(current?', hoy':'')+', '+label+(n===REGALOS.length?', sorpresa final':''));
+  btn.innerHTML=envelope(state==='open')+'<span class="corner" aria-hidden="true">'+(current?'HOY':n===REGALOS.length?'★':decorations[i%4])+'</span><span class="number">'+String(n).padStart(2,'0')+'</span><span class="state"><svg aria-hidden="true" viewBox="0 0 14 14">'+icons[state]+'</svg>'+(n===REGALOS.length?'Navidad · '+label:label)+'</span>';
   btn.addEventListener('click',()=>show(n));cards.append(btn);
  });
  el('grid').replaceChildren(cards);
  if(focused) el('grid').querySelector('[data-day="'+focused+'"]')?.focus({preventScroll:true});
- el('summary').textContent=today<1?'El primer sobre se abre el '+dateLabel.format(dateFor(1)):available+' de 24 '+(available===1?'sobre disponible':'sobres disponibles');
- el('jump').textContent=today<1?'Ver los sobres ↓':today>24?'Volver a la última carta ♡':'Ver mi sorpresa de hoy  →';
+ el('summary').textContent=today<1?'El primer sobre se abre el '+dateLabel.format(dateFor(1)):available+' de '+REGALOS.length+' '+(available===1?'sobre disponible':'sobres disponibles');
+ el('jump').textContent=today<1?'Ver los sobres ↓':today>REGALOS.length?'Volver a la última carta ♡':'Ver mi sorpresa de hoy  →';
 }
 function show(n){
  // Revalidación también al pulsar, por si cambia la fecha con la web abierta.
@@ -236,13 +239,14 @@ function show(n){
  const cents=Math.round(price*100);
  const mine=Math.min(cents,Math.round(cap*100),Math.round(cents*percent/100));
  shownDay=n;render();
- el('giftDate').textContent=(n===24?'Carta final':'Carta '+String(n).padStart(2,'0'))+' · '+dateLabel.format(dateFor(n));
+ el('giftDate').textContent=(n===REGALOS.length?'El regalo de Navidad':'Carta '+String(n).padStart(2,'0'))+' · '+dateLabel.format(dateFor(n));
  el('emoji').textContent=emoji;el('giftTitle').textContent=title;el('note').textContent=note;
- el('terms').textContent=percent===100?'Vale de hasta '+euro(cap):percent+' % de descuento, hasta '+euro(cap);
+ el('amounts').hidden=cap===0;
+ el('terms').textContent=cap===0?'Vale por un torneo para dos':percent===100?'Vale de hasta '+euro(cap):percent+' % de descuento, hasta '+euro(cap);
  el('example').textContent='Por ejemplo, si cuesta '+euro(price)+'…';
  el('mine').textContent=euro(mine/100);el('yours').textContent=euro((cents-mine)/100);
- el('limit').textContent='Mi aportación máxima es de '+euro(cap)+'. Vale de un solo uso.';
- dialog.classList.toggle('finale',n===24);dialog.showModal();
+ el('limit').textContent=cap===0?'Usamos un juego que ya tenemos. Coste para los dos: 0 €.':'Mi aportación máxima es de '+euro(cap)+'. Vale de un solo uso.';
+ dialog.classList.toggle('finale',n===REGALOS.length);dialog.showModal();
 }
 el('close').addEventListener('click',()=>dialog.close());
 dialog.addEventListener('click',e=>{
@@ -251,7 +255,7 @@ dialog.addEventListener('click',e=>{
 });
 el('jump').addEventListener('click',()=>{
  const today=todayIndex();
- if(today<1) el('calendar').scrollIntoView();else show(Math.min(24,today));
+ if(today<1) el('calendar').scrollIntoView();else show(Math.min(REGALOS.length,today));
 });
 el('edition').textContent=new Intl.DateTimeFormat('es-ES',{month:'long',year:'numeric',timeZone:'UTC'}).format(dateFor(1));
 for(let i=0;i<42;i++){
